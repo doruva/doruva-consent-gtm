@@ -39,7 +39,8 @@ ___TEMPLATE_PARAMETERS___
     "name": "scriptUrl",
     "displayName": "Script URL (doruva-consent.min.js)",
     "simpleValueType": true,
-    "help": "Host doruva-consent.min.js on your own site (download it from github.com/doruva/doruva-consent/releases) and enter its full https:// address.",
+    "help": "Defaults to the npm package on jsDelivr (latest 1.x). To host the file on your own domain instead, import template.tpl from github.com/doruva/doruva-consent-gtm and add your address under Permissions → Injects scripts.",
+    "defaultValue": "https://cdn.jsdelivr.net/npm/doruva-consent@1/dist/doruva-consent.min.js",
     "valueValidators": [
       {
         "type": "NON_EMPTY"
@@ -58,7 +59,8 @@ ___TEMPLATE_PARAMETERS___
     "name": "cssUrl",
     "displayName": "Stylesheet URL (doruva-consent.min.css)",
     "simpleValueType": true,
-    "help": "Full https:// address of doruva-consent.min.css on your site.",
+    "help": "Defaults to the stylesheet on jsDelivr. Use your own copy if you host the script yourself.",
+    "defaultValue": "https://cdn.jsdelivr.net/npm/doruva-consent@1/dist/doruva-consent.min.css",
     "valueValidators": [
       {
         "type": "NON_EMPTY"
@@ -709,7 +711,11 @@ ___WEB_PERMISSIONS___
             "listItem": [
               {
                 "type": 1,
-                "string": "https://*/*"
+                "string": "https://cdn.jsdelivr.net/npm/doruva-consent@1/*"
+              },
+              {
+                "type": 1,
+                "string": "https://unpkg.com/doruva-consent@1/*"
               }
             ]
           }
@@ -730,14 +736,14 @@ scenarios:
 - name: Sets denied defaults and loads the script
   code: |-
     const mockData = {
-      scriptUrl: 'https://example.com/doruva-consent.min.js',
-      cssUrl: 'https://example.com/doruva-consent.min.css',
+      scriptUrl: 'https://cdn.jsdelivr.net/npm/doruva-consent@1/dist/doruva-consent.min.js',
+      cssUrl: 'https://cdn.jsdelivr.net/npm/doruva-consent@1/dist/doruva-consent.min.css',
       lang: 'tr', layout: 'box', position: 'left', theme: 'auto',
       revision: '1', waitForUpdate: '500', regions: '',
       adsDataRedaction: true, urlPassthrough: false,
       transferNotice: true, reopenButton: true
     };
-    let defaults;
+    let defaults = {};
     mock('setDefaultConsentState', (s) => { defaults = s; });
     mock('getCookieValues', () => []);
     mock('injectScript', (url, ok) => { ok(); });
@@ -751,11 +757,11 @@ scenarios:
 - name: Restores a stored choice
   code: |-
     const mockData = {
-      scriptUrl: 'https://example.com/doruva-consent.min.js',
-      cssUrl: 'https://example.com/doruva-consent.min.css',
+      scriptUrl: 'https://cdn.jsdelivr.net/npm/doruva-consent@1/dist/doruva-consent.min.js',
+      cssUrl: 'https://cdn.jsdelivr.net/npm/doruva-consent@1/dist/doruva-consent.min.css',
       revision: '1', waitForUpdate: '500', regions: 'TR'
     };
-    let update;
+    let update = {};
     mock('getTimestampMillis', () => 1797500000000);
     mock('getCookieValues', () => ['{"v":1,"id":"ab12","t":1797400000,"c":{"functional":false,"analytics":true,"marketing":false},"m":"custom_modal"}']);
     mock('updateConsentState', (s) => { update = s; });
@@ -765,12 +771,12 @@ scenarios:
     assertThat(update.ad_storage).isEqualTo('denied');
 - name: Ignores a record from an older revision
   code: |-
-    const mockData = { scriptUrl: 'https://example.com/a.js', cssUrl: 'https://example.com/a.css', revision: '2', waitForUpdate: '500' };
+    const mockData = { scriptUrl: 'https://cdn.jsdelivr.net/npm/doruva-consent@1/dist/doruva-consent.min.js', cssUrl: 'https://cdn.jsdelivr.net/npm/doruva-consent@1/dist/doruva-consent.min.css', revision: '2', waitForUpdate: '500' };
     mock('getTimestampMillis', () => 1797500000000);
     mock('getCookieValues', () => ['{"v":1,"t":1797400000,"c":{"analytics":true}}']);
     mock('injectScript', (url, ok) => { ok(); });
     runCode(mockData);
-    assertApi('updateConsentState').wasNotCalled()
+    assertApi('updateConsentState').wasNotCalled();
 
 
 ___NOTES___
