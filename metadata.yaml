@@ -1,5 +1,5 @@
 homepage: "https://doruva.com/en/products/doruva-consent/"
-documentation: "https://github.com/doruva/doruva-consent#google-tag-manager"
+documentation: "https://github.com/doruva/doruva-consent-gtm#setup"
 versions:
-  - sha: 0be038b3cd9a9430aa87ce0f286a45fd4c18deda
+  - sha: c1512d7a594c23f9e45fc02324788a7b82defe8c
     changeNotes: Initial release.
